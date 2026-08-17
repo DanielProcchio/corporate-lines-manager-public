@@ -1,0 +1,114 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: corporate-lines-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-corporate_phones}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD es obligatorio}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-corporate_phones}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: corporate-lines-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: production
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-corporate_phones}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY es obligatoria}
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-15}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:?INITIAL_ADMIN_EMAIL es obligatorio}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:?INITIAL_ADMIN_PASSWORD es obligatorio}
+      COOKIE_SECURE: "true"
+      ALLOWED_ORIGINS: https://${DOMAIN:?DOMAIN es obligatorio}
+      APP_NAME: Corporate Phone Manager
+      COMPANY_EMAIL_DOMAIN: ${COMPANY_EMAIL_DOMAIN:-empresa.com}
+      LOG_LEVEL: INFO
+      BACKUP_DIR: /app/backups
+      UPLOAD_DIR: /app/uploads
+      BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:?BACKUP_ENCRYPTION_KEY es obligatoria}
+    volumes:
+      - ./backups:/app/backups
+      - ./uploads:/app/uploads
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api
+        VITE_APP_NAME: ${APP_NAME:-Corporate Lines Manager}
+        VITE_COMPANY_NAME: ${COMPANY_NAME:-Mi Empresa}
+        VITE_EMAIL_DOMAIN: ${COMPANY_EMAIL_DOMAIN:-empresa.com}
+    container_name: corporate-lines-frontend
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backup-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: corporate-lines-backup-worker
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python", "-m", "app.services.backup_scheduler"]
+    environment:
+      ENVIRONMENT: production
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-corporate_phones}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD}
+      COOKIE_SECURE: "true"
+      ALLOWED_ORIGINS: https://${DOMAIN}
+      BACKUP_DIR: /app/backups
+      BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:?BACKUP_ENCRYPTION_KEY es obligatoria}
+      COMPANY_EMAIL_DOMAIN: ${COMPANY_EMAIL_DOMAIN:-empresa.com}
+    volumes:
+      - ./backups:/app/backups
+    restart: unless-stopped
+
+  gateway:
+    image: caddy:2.10-alpine
+    container_name: corporate-lines-gateway
+    depends_on:
+      - frontend
+      - backend
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN es obligatorio}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

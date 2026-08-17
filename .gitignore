@@ -1,0 +1,156 @@
+# ============================================
+# ENTORNOS VIRTUALES - NUNCA COMMITEAR
+# ============================================
+
+# Python virtual environment
+backend/.venv/
+backend/venv/
+backend/ENV/
+backend/env/
+
+# Node.js modules
+frontend/node_modules/
+frontend/.pnp
+frontend/.pnp.js
+
+# ============================================
+# ARCHIVOS DE DEPENDENCIAS LOCALES
+# ============================================
+
+frontend/yarn.lock
+backend/poetry.lock
+
+# ============================================
+# CACHÉ Y COMPILACIÓN
+# ============================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Vite
+frontend/dist/
+frontend/.vite/
+frontend/.vitepress/
+
+# ============================================
+# IDE Y EDITOR
+# ============================================
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# PyCharm
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Sublime
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+.vim/
+*.swp
+*.swo
+*~
+
+# ============================================
+# ARCHIVOS DEL SISTEMA
+# ============================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+Desktop.ini
+*.lnk
+
+# Linux
+.directory
+
+# ============================================
+# ARCHIVOS DE CONFIGURACIÓN LOCAL
+# ============================================
+
+.env
+.env.local
+.env.*.local
+
+# ============================================
+# LOGS Y DATOS TEMPORALES
+# ============================================
+
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+backend/instance/
+backend/.webassets-cache
+
+# ============================================
+# BACKUPS Y ARCHIVOS TEMPORALES
+# ============================================
+
+*.bak
+*.tmp
+*.temp
+*.swp
+*~
+.#*
+
+# ============================================
+# BASES DE DATOS (NO COMMITEAR)
+# ============================================
+
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+
+# ============================================
+# ARCHIVOS GENERADOS POR TESTING
+# ============================================
+
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.hypothesis/
+
+# ============================================
+# UPLOADS Y ARCHIVOS DINÁMICOS
+# ============================================
+
+uploads/
+backups/
+temp/
+tmp/
